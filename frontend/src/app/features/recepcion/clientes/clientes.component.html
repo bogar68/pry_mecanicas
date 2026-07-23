@@ -1,0 +1,101 @@
+<div class="page-header">
+  <h2>Clientes</h2>
+  <button class="btn-primary" (click)="abrirNuevo()">+ Nuevo cliente</button>
+</div>
+
+<div class="toolbar">
+  <input
+    type="text"
+    placeholder="Buscar por nombres..."
+    (input)="buscar($any($event.target).value)"
+  />
+</div>
+
+@if (mostrarFormulario()) {
+  <div class="form-panel">
+    <h3>{{ editandoId() ? 'Editar cliente' : 'Nuevo cliente' }}</h3>
+    <form [formGroup]="form" (ngSubmit)="guardar()">
+      <div class="form-grid">
+        <div class="field">
+          <label>Tipo de identificacion</label>
+          <select formControlName="tipoIdentificacion">
+            <option value="CEDULA">Cedula</option>
+            <option value="RUC">RUC</option>
+            <option value="PASAPORTE">Pasaporte</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Numero de identificacion</label>
+          <input type="text" formControlName="numeroIdentificacion" />
+          @if (form.controls.numeroIdentificacion.invalid && form.controls.numeroIdentificacion.touched) {
+            <span class="error-msg">Numero de identificacion requerido</span>
+          }
+        </div>
+        <div class="field">
+          <label>Nombres</label>
+          <input type="text" formControlName="nombres" />
+        </div>
+        <div class="field">
+          <label>Apellidos</label>
+          <input type="text" formControlName="apellidos" />
+        </div>
+        <div class="field">
+          <label>Telefono</label>
+          <input type="text" formControlName="telefono" />
+        </div>
+        <div class="field">
+          <label>Email</label>
+          <input type="email" formControlName="email" />
+        </div>
+        <div class="field field-wide">
+          <label>Direccion</label>
+          <input type="text" formControlName="direccion" />
+        </div>
+      </div>
+      <div class="form-actions">
+        <button type="button" class="btn-secondary" (click)="cancelar()">Cancelar</button>
+        <button type="submit" class="btn-primary">Guardar</button>
+      </div>
+    </form>
+  </div>
+}
+
+<table>
+  <thead>
+    <tr>
+      <th (click)="ordenarPor('numeroIdentificacion')">Identificacion</th>
+      <th (click)="ordenarPor('nombres')">Nombres</th>
+      <th (click)="ordenarPor('apellidos')">Apellidos</th>
+      <th>Telefono</th>
+      <th>Email</th>
+      <th (click)="ordenarPor('estado')">Estado</th>
+      <th>Acciones</th>
+    </tr>
+  </thead>
+  <tbody>
+    @for (cliente of clientes(); track cliente.id) {
+      <tr>
+        <td>{{ cliente.numeroIdentificacion }}</td>
+        <td>{{ cliente.nombres }}</td>
+        <td>{{ cliente.apellidos }}</td>
+        <td>{{ cliente.telefono || '-' }}</td>
+        <td>{{ cliente.email || '-' }}</td>
+        <td>{{ cliente.estado }}</td>
+        <td class="acciones">
+          <button class="btn-secondary" (click)="editar(cliente)">Editar</button>
+          <button class="btn-danger" (click)="eliminar(cliente)">Eliminar</button>
+        </td>
+      </tr>
+    } @empty {
+      <tr>
+        <td colspan="7">{{ cargando() ? 'Cargando...' : 'No hay clientes registrados' }}</td>
+      </tr>
+    }
+  </tbody>
+</table>
+
+<div class="pagination">
+  <button class="btn-secondary" (click)="irAPagina(page() - 1)" [disabled]="page() === 0">Anterior</button>
+  <span>Pagina {{ page() + 1 }} de {{ totalPages() || 1 }} ({{ totalElements() }} registros)</span>
+  <button class="btn-secondary" (click)="irAPagina(page() + 1)" [disabled]="page() + 1 >= totalPages()">Siguiente</button>
+</div>

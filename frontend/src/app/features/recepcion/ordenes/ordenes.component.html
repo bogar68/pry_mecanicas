@@ -1,0 +1,172 @@
+<div class="page-header">
+  <h2>Ordenes de Trabajo</h2>
+  <button class="btn-primary" (click)="abrirNuevo()">+ Nueva orden</button>
+</div>
+
+<div class="toolbar">
+  <select (change)="filtrarPorEstado($any($event.target).value)">
+    <option value="">Todos los estados</option>
+    <option value="RECIBIDO">Recibido</option>
+    <option value="EN_PROCESO">En proceso</option>
+    <option value="FINALIZADO">Finalizado</option>
+    <option value="ENTREGADO">Entregado</option>
+    <option value="CANCELADO">Cancelado</option>
+  </select>
+</div>
+
+@if (mostrarFormulario()) {
+  <div class="form-panel">
+    <h3>{{ editandoId() ? 'Editar orden de trabajo' : 'Nueva orden de trabajo' }}</h3>
+    <form [formGroup]="form" (ngSubmit)="guardar()">
+      <div class="form-grid">
+        <div class="field">
+          <label>Vehiculo</label>
+          <select formControlName="vehiculoId">
+            <option [value]="0" disabled>Seleccione un vehiculo</option>
+            @for (vehiculo of vehiculosDisponibles(); track vehiculo.id) {
+              <option [value]="vehiculo.id">{{ vehiculo.placa }} - {{ vehiculo.marca }} {{ vehiculo.modelo }}</option>
+            }
+          </select>
+        </div>
+        <div class="field">
+          <label>Fecha de ingreso</label>
+          <input type="datetime-local" formControlName="fechaIngreso" />
+        </div>
+        <div class="field">
+          <label>Fecha entrega estimada</label>
+          <input type="datetime-local" formControlName="fechaEntregaEstimada" />
+        </div>
+        <div class="field">
+          <label>Kilometraje de ingreso</label>
+          <input type="number" formControlName="kilometrajeIngreso" />
+        </div>
+        <div class="field">
+          <label>Mecanico asignado</label>
+          <input type="text" formControlName="mecanicoAsignado" />
+        </div>
+        <div class="field">
+          <label>Estado</label>
+          <select formControlName="estado">
+            <option value="RECIBIDO">Recibido</option>
+            <option value="EN_PROCESO">En proceso</option>
+            <option value="FINALIZADO">Finalizado</option>
+            <option value="ENTREGADO">Entregado</option>
+            <option value="CANCELADO">Cancelado</option>
+          </select>
+        </div>
+        <div class="field field-wide">
+          <label>Diagnostico inicial</label>
+          <textarea formControlName="diagnosticoInicial" rows="2"></textarea>
+        </div>
+        <div class="field field-wide">
+          <label>Observaciones</label>
+          <textarea formControlName="observaciones" rows="2"></textarea>
+        </div>
+      </div>
+
+      <div class="detalle-items" formArrayName="detalles">
+        <h4>Items / Repuestos y mano de obra</h4>
+        @for (fila of detalles.controls; track $index) {
+          <div class="detalle-fila" [formGroupName]="$index">
+            <div class="field">
+              <label>Descripcion</label>
+              <input type="text" formControlName="descripcion" />
+            </div>
+            <div class="field">
+              <label>Cantidad</label>
+              <input type="number" formControlName="cantidad" />
+            </div>
+            <div class="field">
+              <label>Precio unitario</label>
+              <input type="number" step="0.01" formControlName="precioUnitario" />
+            </div>
+            <div class="field">
+              <label>Subtotal</label>
+              <input type="text" [value]="(fila.value.cantidad * fila.value.precioUnitario) | number: '1.2-2'" disabled />
+            </div>
+            <button type="button" class="btn-danger" (click)="quitarDetalle($index)">Quitar</button>
+          </div>
+        }
+        <button type="button" class="btn-secondary" (click)="agregarDetalle()">+ Agregar item</button>
+      </div>
+
+      <div class="form-actions">
+        <button type="button" class="btn-secondary" (click)="cancelar()">Cancelar</button>
+        <button type="submit" class="btn-primary">Guardar</button>
+      </div>
+    </form>
+  </div>
+}
+
+<table>
+  <thead>
+    <tr>
+      <th (click)="ordenarPor('numeroOrden')">Numero</th>
+      <th>Vehiculo</th>
+      <th>Cliente</th>
+      <th (click)="ordenarPor('fechaIngreso')">Ingreso</th>
+      <th (click)="ordenarPor('estado')">Estado</th>
+      <th>Total</th>
+      <th>Acciones</th>
+    </tr>
+  </thead>
+  <tbody>
+    @for (orden of ordenes(); track orden.id) {
+      <tr>
+        <td>{{ orden.numeroOrden }}</td>
+        <td>{{ orden.vehiculoPlaca || '-' }}</td>
+        <td>{{ orden.clienteNombreCompleto || '-' }}</td>
+        <td>{{ orden.fechaIngreso }}</td>
+        <td>{{ orden.estado }}</td>
+        <td>{{ orden.total | number: '1.2-2' }}</td>
+        <td class="acciones">
+          <button class="btn-secondary" (click)="editar(orden)">Editar</button>
+          <button class="btn-secondary" (click)="imprimir(orden)">Imprimir</button>
+          <button class="btn-danger" (click)="eliminar(orden)">Cancelar</button>
+        </td>
+      </tr>
+    } @empty {
+      <tr>
+        <td colspan="7">{{ cargando() ? 'Cargando...' : 'No hay ordenes de trabajo registradas' }}</td>
+      </tr>
+    }
+  </tbody>
+</table>
+
+<div class="pagination">
+  <button class="btn-secondary" (click)="irAPagina(page() - 1)" [disabled]="page() === 0">Anterior</button>
+  <span>Pagina {{ page() + 1 }} de {{ totalPages() || 1 }} ({{ totalElements() }} registros)</span>
+  <button class="btn-secondary" (click)="irAPagina(page() + 1)" [disabled]="page() + 1 >= totalPages()">Siguiente</button>
+</div>
+
+@if (ordenImpresion(); as orden) {
+  <div class="hoja-impresion">
+    <h2>Recepcion / Orden de Trabajo {{ orden.numeroOrden }}</h2>
+    <p><strong>Cliente:</strong> {{ orden.clienteNombreCompleto }}</p>
+    <p><strong>Vehiculo:</strong> {{ orden.vehiculoPlaca }}</p>
+    <p><strong>Fecha de ingreso:</strong> {{ orden.fechaIngreso }}</p>
+    <p><strong>Diagnostico inicial:</strong> {{ orden.diagnosticoInicial || '-' }}</p>
+    <table>
+      <thead>
+        <tr>
+          <th>Descripcion</th>
+          <th>Cantidad</th>
+          <th>Precio unitario</th>
+          <th>Subtotal</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (item of orden.detalles; track item.id) {
+          <tr>
+            <td>{{ item.descripcion }}</td>
+            <td>{{ item.cantidad }}</td>
+            <td>{{ item.precioUnitario | number: '1.2-2' }}</td>
+            <td>{{ item.subtotal | number: '1.2-2' }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+    <p class="total-impresion"><strong>Total:</strong> {{ orden.total | number: '1.2-2' }}</p>
+    <button class="btn-secondary no-print" (click)="cerrarImpresion()">Cerrar</button>
+  </div>
+}

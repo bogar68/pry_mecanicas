@@ -1,0 +1,95 @@
+<div class="page-header">
+  <h2>Historial de Vehiculos</h2>
+  <button class="btn-primary" (click)="abrirNuevo()">+ Nuevo registro</button>
+</div>
+
+<div class="toolbar">
+  <input type="text" placeholder="Buscar por tipo de servicio..." (input)="buscar($any($event.target).value)" />
+</div>
+
+@if (mostrarFormulario()) {
+  <div class="form-panel">
+    <h3>{{ editandoId() ? 'Editar registro' : 'Nuevo registro de historial' }}</h3>
+    <form [formGroup]="form" (ngSubmit)="guardar()">
+      <div class="form-grid">
+        <div class="field">
+          <label>Vehiculo</label>
+          <select formControlName="vehiculoId">
+            <option [value]="0" disabled>Seleccione un vehiculo</option>
+            @for (vehiculo of vehiculosDisponibles(); track vehiculo.id) {
+              <option [value]="vehiculo.id">{{ vehiculo.placa }} - {{ vehiculo.marca }} {{ vehiculo.modelo }}</option>
+            }
+          </select>
+        </div>
+        <div class="field">
+          <label>Fecha de servicio</label>
+          <input type="date" formControlName="fechaServicio" />
+        </div>
+        <div class="field">
+          <label>Tipo de servicio</label>
+          <input type="text" formControlName="tipoServicio" placeholder="Cambio de aceite, frenos..." />
+        </div>
+        <div class="field">
+          <label>Kilometraje</label>
+          <input type="number" formControlName="kilometraje" />
+        </div>
+        <div class="field">
+          <label>Costo</label>
+          <input type="number" step="0.01" formControlName="costo" />
+        </div>
+        <div class="field">
+          <label>Mecanico responsable</label>
+          <input type="text" formControlName="mecanicoResponsable" />
+        </div>
+        <div class="field field-wide">
+          <label>Descripcion</label>
+          <textarea formControlName="descripcion" rows="3"></textarea>
+        </div>
+      </div>
+      <div class="form-actions">
+        <button type="button" class="btn-secondary" (click)="cancelar()">Cancelar</button>
+        <button type="submit" class="btn-primary">Guardar</button>
+      </div>
+    </form>
+  </div>
+}
+
+<table>
+  <thead>
+    <tr>
+      <th (click)="ordenarPor('fechaServicio')">Fecha</th>
+      <th>Vehiculo</th>
+      <th (click)="ordenarPor('tipoServicio')">Tipo de servicio</th>
+      <th>Kilometraje</th>
+      <th>Costo</th>
+      <th>Mecanico</th>
+      <th>Acciones</th>
+    </tr>
+  </thead>
+  <tbody>
+    @for (registro of registros(); track registro.id) {
+      <tr>
+        <td>{{ registro.fechaServicio }}</td>
+        <td>{{ registro.vehiculoPlaca || '-' }}</td>
+        <td>{{ registro.tipoServicio }}</td>
+        <td>{{ registro.kilometraje || '-' }}</td>
+        <td>{{ registro.costo | number: '1.2-2' }}</td>
+        <td>{{ registro.mecanicoResponsable || '-' }}</td>
+        <td class="acciones">
+          <button class="btn-secondary" (click)="editar(registro)">Editar</button>
+          <button class="btn-danger" (click)="eliminar(registro)">Eliminar</button>
+        </td>
+      </tr>
+    } @empty {
+      <tr>
+        <td colspan="7">{{ cargando() ? 'Cargando...' : 'No hay registros de historial' }}</td>
+      </tr>
+    }
+  </tbody>
+</table>
+
+<div class="pagination">
+  <button class="btn-secondary" (click)="irAPagina(page() - 1)" [disabled]="page() === 0">Anterior</button>
+  <span>Pagina {{ page() + 1 }} de {{ totalPages() || 1 }} ({{ totalElements() }} registros)</span>
+  <button class="btn-secondary" (click)="irAPagina(page() + 1)" [disabled]="page() + 1 >= totalPages()">Siguiente</button>
+</div>

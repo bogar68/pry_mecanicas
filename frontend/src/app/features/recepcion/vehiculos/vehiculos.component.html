@@ -1,0 +1,99 @@
+<div class="page-header">
+  <h2>Vehiculos</h2>
+  <button class="btn-primary" (click)="abrirNuevo()">+ Nuevo vehiculo</button>
+</div>
+
+<div class="toolbar">
+  <input type="text" placeholder="Buscar por placa..." (input)="buscar($any($event.target).value)" />
+</div>
+
+@if (mostrarFormulario()) {
+  <div class="form-panel">
+    <h3>{{ editandoId() ? 'Editar vehiculo' : 'Nuevo vehiculo' }}</h3>
+    <form [formGroup]="form" (ngSubmit)="guardar()">
+      <div class="form-grid">
+        <div class="field">
+          <label>Placa</label>
+          <input type="text" formControlName="placa" />
+        </div>
+        <div class="field">
+          <label>Cliente</label>
+          <select formControlName="clienteId">
+            <option [value]="0" disabled>Seleccione un cliente</option>
+            @for (cliente of clientesDisponibles(); track cliente.id) {
+              <option [value]="cliente.id">{{ cliente.nombres }} {{ cliente.apellidos }} ({{ cliente.numeroIdentificacion }})</option>
+            }
+          </select>
+        </div>
+        <div class="field">
+          <label>Marca</label>
+          <input type="text" formControlName="marca" />
+        </div>
+        <div class="field">
+          <label>Modelo</label>
+          <input type="text" formControlName="modelo" />
+        </div>
+        <div class="field">
+          <label>Anio</label>
+          <input type="number" formControlName="anio" />
+        </div>
+        <div class="field">
+          <label>Color</label>
+          <input type="text" formControlName="color" />
+        </div>
+        <div class="field">
+          <label>Tipo de vehiculo</label>
+          <input type="text" formControlName="tipoVehiculo" placeholder="Sedan, SUV, camioneta..." />
+        </div>
+        <div class="field">
+          <label>Kilometraje actual</label>
+          <input type="number" formControlName="kilometrajeActual" />
+        </div>
+      </div>
+      <div class="form-actions">
+        <button type="button" class="btn-secondary" (click)="cancelar()">Cancelar</button>
+        <button type="submit" class="btn-primary">Guardar</button>
+      </div>
+    </form>
+  </div>
+}
+
+<table>
+  <thead>
+    <tr>
+      <th (click)="ordenarPor('placa')">Placa</th>
+      <th (click)="ordenarPor('marca')">Marca</th>
+      <th (click)="ordenarPor('modelo')">Modelo</th>
+      <th (click)="ordenarPor('anio')">Anio</th>
+      <th>Cliente</th>
+      <th (click)="ordenarPor('estado')">Estado</th>
+      <th>Acciones</th>
+    </tr>
+  </thead>
+  <tbody>
+    @for (vehiculo of vehiculos(); track vehiculo.id) {
+      <tr>
+        <td>{{ vehiculo.placa }}</td>
+        <td>{{ vehiculo.marca }}</td>
+        <td>{{ vehiculo.modelo }}</td>
+        <td>{{ vehiculo.anio }}</td>
+        <td>{{ vehiculo.clienteNombreCompleto || '-' }}</td>
+        <td>{{ vehiculo.estado }}</td>
+        <td class="acciones">
+          <button class="btn-secondary" (click)="editar(vehiculo)">Editar</button>
+          <button class="btn-danger" (click)="eliminar(vehiculo)">Eliminar</button>
+        </td>
+      </tr>
+    } @empty {
+      <tr>
+        <td colspan="7">{{ cargando() ? 'Cargando...' : 'No hay vehiculos registrados' }}</td>
+      </tr>
+    }
+  </tbody>
+</table>
+
+<div class="pagination">
+  <button class="btn-secondary" (click)="irAPagina(page() - 1)" [disabled]="page() === 0">Anterior</button>
+  <span>Pagina {{ page() + 1 }} de {{ totalPages() || 1 }} ({{ totalElements() }} registros)</span>
+  <button class="btn-secondary" (click)="irAPagina(page() + 1)" [disabled]="page() + 1 >= totalPages()">Siguiente</button>
+</div>

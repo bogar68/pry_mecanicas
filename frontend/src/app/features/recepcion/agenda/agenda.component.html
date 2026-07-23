@@ -1,0 +1,105 @@
+<div class="page-header">
+  <h2>Agenda</h2>
+  <button class="btn-primary" (click)="abrirNuevo()">+ Nueva cita</button>
+</div>
+
+<div class="toolbar">
+  <input type="text" placeholder="Buscar por motivo..." (input)="buscar($any($event.target).value)" />
+</div>
+
+@if (mostrarFormulario()) {
+  <div class="form-panel">
+    <h3>{{ editandoId() ? 'Editar cita' : 'Nueva cita' }}</h3>
+    <form [formGroup]="form" (ngSubmit)="guardar()">
+      <div class="form-grid">
+        <div class="field">
+          <label>Cliente</label>
+          <select formControlName="clienteId">
+            <option [value]="0" disabled>Seleccione un cliente</option>
+            @for (cliente of clientesDisponibles(); track cliente.id) {
+              <option [value]="cliente.id">{{ cliente.nombres }} {{ cliente.apellidos }}</option>
+            }
+          </select>
+        </div>
+        <div class="field">
+          <label>Vehiculo</label>
+          <select formControlName="vehiculoId">
+            <option [value]="0" disabled>Seleccione un vehiculo</option>
+            @for (vehiculo of vehiculosDisponibles(); track vehiculo.id) {
+              <option [value]="vehiculo.id">{{ vehiculo.placa }} - {{ vehiculo.marca }} {{ vehiculo.modelo }}</option>
+            }
+          </select>
+        </div>
+        <div class="field">
+          <label>Fecha de la cita</label>
+          <input type="date" formControlName="fechaCita" />
+        </div>
+        <div class="field">
+          <label>Hora de la cita</label>
+          <input type="time" formControlName="horaCita" />
+        </div>
+        <div class="field">
+          <label>Estado</label>
+          <select formControlName="estado">
+            <option value="PENDIENTE">Pendiente</option>
+            <option value="CONFIRMADA">Confirmada</option>
+            <option value="ATENDIDA">Atendida</option>
+            <option value="CANCELADA">Cancelada</option>
+          </select>
+        </div>
+        <div class="field field-wide">
+          <label>Motivo</label>
+          <input type="text" formControlName="motivo" />
+        </div>
+        <div class="field field-wide">
+          <label>Observaciones</label>
+          <textarea formControlName="observaciones" rows="3"></textarea>
+        </div>
+      </div>
+      <div class="form-actions">
+        <button type="button" class="btn-secondary" (click)="cancelar()">Cancelar</button>
+        <button type="submit" class="btn-primary">Guardar</button>
+      </div>
+    </form>
+  </div>
+}
+
+<table>
+  <thead>
+    <tr>
+      <th (click)="ordenarPor('fechaCita')">Fecha</th>
+      <th>Hora</th>
+      <th>Cliente</th>
+      <th>Vehiculo</th>
+      <th (click)="ordenarPor('motivo')">Motivo</th>
+      <th (click)="ordenarPor('estado')">Estado</th>
+      <th>Acciones</th>
+    </tr>
+  </thead>
+  <tbody>
+    @for (cita of citas(); track cita.id) {
+      <tr>
+        <td>{{ cita.fechaCita }}</td>
+        <td>{{ cita.horaCita }}</td>
+        <td>{{ cita.clienteNombreCompleto || '-' }}</td>
+        <td>{{ cita.vehiculoPlaca || '-' }}</td>
+        <td>{{ cita.motivo }}</td>
+        <td>{{ cita.estado }}</td>
+        <td class="acciones">
+          <button class="btn-secondary" (click)="editar(cita)">Editar</button>
+          <button class="btn-danger" (click)="eliminar(cita)">Cancelar</button>
+        </td>
+      </tr>
+    } @empty {
+      <tr>
+        <td colspan="7">{{ cargando() ? 'Cargando...' : 'No hay citas registradas' }}</td>
+      </tr>
+    }
+  </tbody>
+</table>
+
+<div class="pagination">
+  <button class="btn-secondary" (click)="irAPagina(page() - 1)" [disabled]="page() === 0">Anterior</button>
+  <span>Pagina {{ page() + 1 }} de {{ totalPages() || 1 }} ({{ totalElements() }} registros)</span>
+  <button class="btn-secondary" (click)="irAPagina(page() + 1)" [disabled]="page() + 1 >= totalPages()">Siguiente</button>
+</div>
