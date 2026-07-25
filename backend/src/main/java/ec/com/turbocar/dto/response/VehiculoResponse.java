@@ -1,23 +1,41 @@
 package ec.com.turbocar.dto.response;
 
+import io.swagger.v3.oas.annotations.media.Schema;
+
 import java.time.LocalDateTime;
 
+@Schema(description = "Respuesta de Vehículo")
 public class VehiculoResponse {
 
+    @Schema(description = "Identificador único del vehículo")
     private Long id;
+    @Schema(description = "Placa del vehículo")
     private String placa;
+    @Schema(description = "Marca del vehículo")
     private String marca;
+    @Schema(description = "Modelo del vehículo")
     private String modelo;
+    @Schema(description = "Año de fabricación")
     private Integer anio;
+    @Schema(description = "Color del vehículo")
     private String color;
+    @Schema(description = "Tipo de vehículo")
     private String tipoVehiculo;
+    @Schema(description = "Kilometraje actual")
     private Integer kilometrajeActual;
+    @Schema(description = "Identificador del cliente propietario")
     private Long clienteId;
+    @Schema(description = "Nombre completo del cliente propietario")
     private String clienteNombreCompleto;
+    @Schema(description = "Estado del vehículo (ACTIVO/INACTIVO)")
     private String estado;
+    @Schema(description = "Fecha de creación del registro")
     private LocalDateTime fechaCreacion;
+    @Schema(description = "Usuario que creó el registro")
     private String usuarioCreacion;
+    @Schema(description = "Fecha de última modificación")
     private LocalDateTime fechaModificacion;
+    @Schema(description = "Usuario que modificó el registro")
     private String usuarioModificacion;
 
     public Long getId() {

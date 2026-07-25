@@ -1,29 +1,51 @@
 package ec.com.turbocar.dto.response;
 
+import io.swagger.v3.oas.annotations.media.Schema;
+
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
 
+@Schema(description = "Respuesta de Orden de Trabajo")
 public class OrdenTrabajoResponse {
 
+    @Schema(description = "Identificador único de la orden")
     private Long id;
+    @Schema(description = "Número de orden")
     private String numeroOrden;
+    @Schema(description = "Identificador del vehículo")
     private Long vehiculoId;
+    @Schema(description = "Placa del vehículo")
     private String vehiculoPlaca;
+    @Schema(description = "Nombre completo del cliente")
     private String clienteNombreCompleto;
+    @Schema(description = "Fecha de ingreso del vehículo")
     private LocalDateTime fechaIngreso;
+    @Schema(description = "Fecha estimada de entrega")
     private LocalDateTime fechaEntregaEstimada;
+    @Schema(description = "Fecha real de entrega")
     private LocalDateTime fechaEntregaReal;
+    @Schema(description = "Kilometraje al ingreso")
     private Integer kilometrajeIngreso;
+    @Schema(description = "Diagnóstico inicial")
     private String diagnosticoInicial;
+    @Schema(description = "Mecánico asignado")
     private String mecanicoAsignado;
+    @Schema(description = "Observaciones adicionales")
     private String observaciones;
+    @Schema(description = "Total de la orden")
     private BigDecimal total;
+    @Schema(description = "Estado de la orden")
     private String estado;
+    @Schema(description = "Detalles de la orden de trabajo")
     private List<OrdenTrabajoDetalleResponse> detalles;
+    @Schema(description = "Fecha de creación del registro")
     private LocalDateTime fechaCreacion;
+    @Schema(description = "Usuario que creó el registro")
     private String usuarioCreacion;
+    @Schema(description = "Fecha de última modificación")
     private LocalDateTime fechaModificacion;
+    @Schema(description = "Usuario que modificó el registro")
     private String usuarioModificacion;
 
     public Long getId() {

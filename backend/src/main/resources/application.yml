@@ -21,7 +21,7 @@ spring:
         dialect: org.hibernate.dialect.PostgreSQLDialect
   sql:
     init:
-      mode: always
+      mode: never
       schema-locations: classpath:db/schema.sql
       continue-on-error: false
   jackson:

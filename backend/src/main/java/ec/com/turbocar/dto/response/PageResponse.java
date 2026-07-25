@@ -1,9 +1,11 @@
 package ec.com.turbocar.dto.response;
 
+import io.swagger.v3.oas.annotations.media.Schema;
 import org.springframework.data.domain.Page;
 
 import java.util.List;
 
+@Schema(description = "Respuesta paginada")
 public class PageResponse<T> {
 
     private List<T> content;
